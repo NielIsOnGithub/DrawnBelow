@@ -1,0 +1,29 @@
+from modules.card_instance import CardInstance
+from modules.card import Card, Suit, Rank, ENUM_TO_STR_DICT
+from random import Random
+from collections import deque
+
+class Library:
+    """Contains the deck and functions the dungeon uses."""
+
+    def __init__(self, random: Random) -> None:
+        self.RNG = random
+
+        self.card_instance_list: deque[CardInstance] = deque( [
+            CardInstance(Card(suit, rank))
+            for rank in Rank
+            for suit in Suit
+        ])
+        self.RNG.shuffle(self.card_instance_list)
+
+    def to_bottom(self, card_instance: CardInstance):
+        self.card_instance_list.appendleft(card_instance)
+
+    def draw(self) -> CardInstance:
+        return self.card_instance_list.pop()
+
+    def __repr__(self) -> str:
+        return "\n".join([
+            f"\t{ENUM_TO_STR_DICT[card_instance.card.rank]} {ENUM_TO_STR_DICT[card_instance.card.suit]}"
+            for card_instance in self.card_instance_list
+        ])
