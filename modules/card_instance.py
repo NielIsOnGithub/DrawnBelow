@@ -13,7 +13,8 @@ class CardInstanceMemoryTag(Enum):
 class CardInstance:
     card: Card
 
-    corruption: int = 0
-    memory_tags: set[str] = field(default_factory=set)
+    corruption: float = 0.0
+    """Corruption: 0 < ... < 1."""
+    memory_tags: set[CardInstanceMemoryTag] = field(default_factory=set)
 
     modifiers: list[CardInstanceModifiers] = field(default_factory=list)

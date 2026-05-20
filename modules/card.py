@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from enum import Enum, auto
-from typing import Literal
 
 class Suit(Enum):
     HEART = auto()
@@ -22,8 +21,6 @@ class Rank(Enum):
     JACK = auto()
     QUEEN = auto()
     KING = auto()
-
-type FaceRank = Literal[Rank.JACK, Rank.QUEEN, Rank.KING]
 
 ENUM_TO_STR_DICT: dict[Enum, str] = {
     Suit.HEART: "♥",

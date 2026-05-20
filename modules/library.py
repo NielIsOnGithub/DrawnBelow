@@ -9,21 +9,29 @@ class Library:
     def __init__(self, random: Random) -> None:
         self.RNG = random
 
-        self.card_instance_list: deque[CardInstance] = deque( [
+        self.discard_pile: list[CardInstance] = []
+        self.card_pile: deque[CardInstance] = deque([
             CardInstance(Card(suit, rank))
             for rank in Rank
             for suit in Suit
         ])
-        self.RNG.shuffle(self.card_instance_list)
+        self.shuffle()
+
+    def shuffle(self, *, shuffle_back_graveyard: bool = False):
+        if shuffle_back_graveyard:
+            self.card_pile += self.discard_pile
+            self.discard_pile.clear()
+
+        self.RNG.shuffle(self.card_pile)
 
     def to_bottom(self, card_instance: CardInstance):
-        self.card_instance_list.appendleft(card_instance)
+        self.card_pile.appendleft(card_instance)
 
     def draw(self) -> CardInstance:
-        return self.card_instance_list.pop()
+        return self.card_pile.pop()
 
     def __repr__(self) -> str:
         return "\n".join([
             f"\t{ENUM_TO_STR_DICT[card_instance.card.rank]} {ENUM_TO_STR_DICT[card_instance.card.suit]}"
-            for card_instance in self.card_instance_list
+            for card_instance in self.card_pile
         ])
