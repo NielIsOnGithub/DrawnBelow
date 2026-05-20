@@ -59,6 +59,8 @@ async def beginDelve(interaction: discord.Interaction, *, seed: str = "", is_pri
         seed = str(randint(0, 999999999999999))
 
     embed = NarratorText(f"*The Dungeon* has responded, {interaction.user.name}. May your ante be none.")
+    await interaction.response.send_message(embed=embed)
+
     thread = await interaction.channel.create_thread(
         name=f"The Dungeon -- {interaction.user.name}'s Run",
         type=discord.ChannelType.private_thread if is_private else discord.ChannelType.public_thread
@@ -70,21 +72,24 @@ async def beginDelve(interaction: discord.Interaction, *, seed: str = "", is_pri
         thread.id, delve
     )
     client.delve_memory[dddkey] = dddvalue
-    
+
     delve.begin_encounter()
 
     thread_embed = DungeonText(f"Chapter {delve.chapter}")
     thread_embed.add_field(
-        name="--| **Mood**",
-        value=delve.encounter.mood_to_discord_str()
+        name="**Mood**",
+        value=delve.encounter.mood_to_discord_str(),
+        inline=False
     )
     thread_embed.add_field(
-        name="--| **Adversaries**",
-        value=delve.encounter.adversaries_to_discord_str()
+        name="**Adversaries**",
+        value=delve.encounter.adversaries_to_discord_str(),
+        inline=False
     )
     thread_embed.add_field(
-        name="--| **You**",
-        value="..."
+        name="**You**",
+        value="...",
+        inline=False
     )
 
     thread_view = PlayerEncounterChoice()

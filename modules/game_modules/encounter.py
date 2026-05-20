@@ -1,7 +1,8 @@
 from modules.game_modules.mood_effects.mood_effect_dict import MOOD_EFFECTS, MoodEffect
 from modules.game_modules.card_instance import CardInstance, CardInstanceMemoryTag as MemoryTag
 from modules.game_modules.adversary import Adversary
-from modules.game_modules.card import Rank, Suit
+from modules.game_modules.player import Player
+from modules.game_modules.card import Rank, Suit, ENUM_TO_STR_DICT as TO_STR
 from modules.game_modules.library import Library
 
 class Encounter:
@@ -17,19 +18,37 @@ class Encounter:
             self.adversary_count
         )
 
+        self.player = Player(
+            self.mood_effect.get_player_health(35)
+        )
+        
         [library.to_bottom(card_inst) for card_inst in revealed_cards]
         library.shuffle()
 
+        for x in [self.player] + self.adversaries + [self.player] + self.adversaries:
+            card_inst = library.draw()
+            card_inst.is_revealed = isinstance(x, Player) or len(x.hand) == 0
+
+            x.hand.append(card_inst)
+
     def mood_to_discord_str(self) -> str:
-        return f"({self.mood[0]}/{self.mood[1]}) {self.mood_effect.name}"
+        a, b = self.mood[0], self.mood[1]
+
+        return f"({TO_STR[a]}/{TO_STR[b]}) {self.mood_effect.name}"
 
     def adversaries_to_discord_str(self) -> str:
         return "\n".join(
-            f"{adv.source.card.rank.name} of {adv.source.card.suit.name}S\n>" + " ".join(
+            f"{adv.source.card.rank.name} of {adv.source.card.suit.name}S\n> " + " ".join(
                 card_inst.to_discord_str()
                 for card_inst in adv.hand
             )
             for adv in self.adversaries
+        )
+    
+    def player_to_discord_str(self) -> str:
+        return "> " + " ".join(
+            card_inst.to_discord_str()
+            for card_inst in self.player.hand
         )
 
     def __get_mood_effect(self, revealed_cards: list[CardInstance]) -> tuple[tuple[Suit, Suit], MoodEffect]:

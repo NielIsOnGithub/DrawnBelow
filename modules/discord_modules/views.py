@@ -10,36 +10,36 @@ class EndDelveChoice(discord.ui.View):
         self.delve_memory = delve_memory
         self.dddkey = dddkey
 
-    @discord.ui.button(label="*Terminate*", style=discord.ButtonStyle.red)
+    @discord.ui.button(label="Terminate", style=discord.ButtonStyle.red)
     async def button_callback(self, button, interaction):
         embed = NarratorText("You have *terminated*, but *The Dungeon* will ever remember...")
         await button.response.send_message(embed=embed)
 
         self.delve_memory.pop(self.dddkey)
 
-    @discord.ui.button(label="*Sustain*", style=discord.ButtonStyle.green)
+    @discord.ui.button(label="Sustain", style=discord.ButtonStyle.green)
     async def button_callback_2(self, button, interaction):
         embed = NarratorText("You have *not terminated*, perhaps *The Dungeon* will do so for you...")
         await button.response.send_message(embed=embed)
 
 
 class PlayerEncounterChoice(discord.ui.View):
-    @discord.ui.button(label="*HIT*", style=discord.ButtonStyle.grey)
+    @discord.ui.button(label="HIT", style=discord.ButtonStyle.grey)
     async def button_callback(self, button, interaction):
         embed = NarratorText("...")
         await button.response.send_message(embed=embed)
 
-    @discord.ui.button(label="*STAND*", style=discord.ButtonStyle.grey)
+    @discord.ui.button(label="STAND", style=discord.ButtonStyle.grey)
     async def button_callback2(self, button, interaction):
         embed = NarratorText("...")
         await button.response.send_message(embed=embed)
 
-    @discord.ui.button(label="*SPLIT*", style=discord.ButtonStyle.grey)
+    @discord.ui.button(label="SPLIT", style=discord.ButtonStyle.grey)
     async def button_callback3(self, button, interaction):
         embed = NarratorText("...")
         await button.response.send_message(embed=embed)
 
-    @discord.ui.button(label="*DOUBLE*", style=discord.ButtonStyle.grey)
+    @discord.ui.button(label="DOUBLE", style=discord.ButtonStyle.grey)
     async def button_callback4(self, button, interaction):
         embed = NarratorText("...")
         await button.response.send_message(embed=embed)
