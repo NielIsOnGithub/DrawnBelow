@@ -1,9 +1,8 @@
-from dataclasses import dataclass
-from modules.mood_effects.mood_effect_dict import MOOD_EFFECTS, MoodEffect
-from modules.card_instance import CardInstance, CardInstanceMemoryTag as MemoryTag
-from modules.adversary import Adversary
-from modules.card import Rank, Suit
-from modules.library import Library
+from modules.game_modules.mood_effects.mood_effect_dict import MOOD_EFFECTS, MoodEffect
+from modules.game_modules.card_instance import CardInstance, CardInstanceMemoryTag as MemoryTag
+from modules.game_modules.adversary import Adversary
+from modules.game_modules.card import Rank, Suit
+from modules.game_modules.library import Library
 
 class Encounter:
     def __init__(self, library: Library, min_face_count: int = 2) -> None:
@@ -20,6 +19,18 @@ class Encounter:
 
         [library.to_bottom(card_inst) for card_inst in revealed_cards]
         library.shuffle()
+
+    def mood_to_discord_str(self) -> str:
+        return f"({self.mood[0]}/{self.mood[1]}) {self.mood_effect.name}"
+
+    def adversaries_to_discord_str(self) -> str:
+        return "\n".join(
+            f"{adv.source.card.rank.name} of {adv.source.card.suit.name}S\n>" + " ".join(
+                card_inst.to_discord_str()
+                for card_inst in adv.hand
+            )
+            for adv in self.adversaries
+        )
 
     def __get_mood_effect(self, revealed_cards: list[CardInstance]) -> tuple[tuple[Suit, Suit], MoodEffect]:
         suit_counts: dict[Suit, int] = {

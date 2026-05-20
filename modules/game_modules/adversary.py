@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
-from card_instance import CardInstance
+
+from modules.game_modules.card_instance import CardInstance
 
 @dataclass
 class Adversary:

@@ -1,7 +1,8 @@
-from modules.card_instance import CardInstance
-from modules.card import Card, Suit, Rank, ENUM_TO_STR_DICT
 from random import Random
 from collections import deque
+
+from modules.game_modules.card_instance import CardInstance
+from modules.game_modules.card import Card, Suit, Rank, ENUM_TO_STR_DICT
 
 class Library:
     """Contains the deck and functions the dungeon uses."""

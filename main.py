@@ -1,21 +1,16 @@
-from datetime import datetime
-from typing import Any
-
 import discord
 from discord.ext import commands
-from discord import app_commands, User, Member
-from dataclasses import dataclass
-from __config import GUILD_ID, TOKEN
+from discord import app_commands
 from random import randint
-from modules.delve import Delve
 
-@dataclass
-class DelveData:
-    delve: Delve
+from __config import GUILD_ID, TOKEN
 
-class NarratorText(discord.Embed):
-    def __init__(self, description: str):
-        super().__init__(color=discord.Colour.dark_purple(), title="*The Narrator*", description=description)
+from modules.game_modules.delve import Delve
+
+from modules.discord_modules.delve import DelveDataDict, DelveDataDictKey as DDDKey, DelveDataDictValue as DDDValue
+from modules.discord_modules.embeds import NarratorText, DungeonText
+from modules.discord_modules.views import EndDelveChoice, PlayerEncounterChoice
+
 
 class Client(commands.Bot):
     def __init__(self) -> None:
@@ -26,7 +21,7 @@ class Client(commands.Bot):
 
         self.GUILD = discord.Object(id=GUILD_ID)
 
-        self.delve_memory: dict[int, DelveData] = {}
+        self.delve_memory: DelveDataDict = {}
 
     async def on_ready(self):
         print(f"{self.user} has logged on.")
@@ -37,11 +32,6 @@ class Client(commands.Bot):
         except Exception as e:
             print(f"Error syncing commands: {e}")
 
-    def begin_delve(self, member_id: int, seed: str):
-        delve_data = DelveData(Delve(seed))
-        self.delve_memory[member_id] = delve_data
-
-
 
 client = Client()
 
@@ -51,34 +41,61 @@ client = Client()
     description="*The Dungeon* awaits you...",
     guild=client.GUILD
 )
-async def beginDelve(interaction: discord.Interaction, seed: str = ""):
-    if client.delve_memory.get(interaction.user.id) is not None:
+async def beginDelve(interaction: discord.Interaction, *, seed: str = "", is_private: bool = False):
+    dddkey = DDDKey(interaction.user.id)
+
+    if client.delve_memory.get(dddkey) is not None:
         embed = NarratorText(f"*The Dungeon* forbade, {interaction.user.name}. *Terminate* your other, so again may you begin...")
         await interaction.response.send_message(embed=embed)
         
         return
+    if not isinstance(interaction.channel, discord.TextChannel):
+        embed = NarratorText(f"*The Dungeon* forbade, {interaction.user.name}. A more suitable channel is elsewhere...")
+        await interaction.response.send_message(embed=embed)
+
+        return
 
     if seed == "":
-        seed = str(randint(0, 999999999999))
+        seed = str(randint(0, 999999999999999))
 
     embed = NarratorText(f"*The Dungeon* has responded, {interaction.user.name}. May your ante be none.")
-    await interaction.response.send_message(embed=embed)
+    thread = await interaction.channel.create_thread(
+        name=f"The Dungeon -- {interaction.user.name}'s Run",
+        type=discord.ChannelType.private_thread if is_private else discord.ChannelType.public_thread
+    )
 
-    client.begin_delve(interaction.user.id, seed)
+    delve = Delve(seed)
+
+    dddvalue = DDDValue(
+        thread.id, delve
+    )
+    client.delve_memory[dddkey] = dddvalue
+
+    thread_embed = DungeonText(f"Chapter {delve.chapter}")
+    thread_embed.add_field(
+        name="--| **Mood**",
+        value=delve.encounter.mood_to_discord_str()
+    )
+    thread_embed.add_field(
+        name="--| **Adversaries**",
+        value=delve.encounter.adversaries_to_discord_str()
+    )
+    thread_embed.add_field(
+        name="--| **You**",
+        value="..."
+    )
+
+    thread_view = PlayerEncounterChoice()
+
+    await thread.send(embed=thread_embed, view=thread_view)
+
+    
 
 
-class EndDelveChoice(discord.ui.View):
-    @discord.ui.button(label="*Terminate*", style=discord.ButtonStyle.red)
-    async def button_callback(self, button, interaction):
-        embed = NarratorText("You have *terminated*, but *The Dungeon* will ever remember...")
-        await button.response.send_message(embed=embed)
 
-        client.delve_memory[interaction.user.id]
 
-    @discord.ui.button(label="*Terminate*", style=discord.ButtonStyle.red)
-    async def button_callback_2(self, button, interaction):
-        embed = NarratorText("You have *not terminated*, perhaps *The Dungeon* will do so for you...")
-        await button.response.send_message(embed=embed)
+
+
 
 @client.tree.command(
     name="terminate",
@@ -86,7 +103,9 @@ class EndDelveChoice(discord.ui.View):
     guild=client.GUILD
 )
 async def endDelve(interaction: discord.Interaction):
-    if client.delve_memory.get(interaction.user.id) is None:
+    dddkey = DDDKey(interaction.user.id)
+
+    if client.delve_memory.get(dddkey) is None:
         embed = NarratorText(f"What is there to *terminate*, {interaction.user.name}, if you have yet begun?")
         await interaction.response.send_message(embed=embed)
         
@@ -94,7 +113,12 @@ async def endDelve(interaction: discord.Interaction):
     
     embed = NarratorText(f"To *terminate*, {interaction.user.name}, is a heavy ask. Are you certain?")
     await interaction.response.send_message(embed=embed)
-    await interaction.response.send_message(view=EndDelveChoice())
+    await interaction.response.send_message(
+        view=EndDelveChoice(
+            delve_memory=client.delve_memory, 
+            dddkey=DDDKey(interaction.user.id)
+        )
+    )
     
 
 

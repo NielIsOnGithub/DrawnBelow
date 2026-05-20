@@ -1,5 +1,5 @@
-from modules.card import Suit
-from modules.mood_effects.mood_effect import *
+from modules.game_modules.card import Suit
+from modules.game_modules.mood_effects.mood_effect import *
 
 MOOD_EFFECTS: dict[tuple[Suit, Suit], MoodEffect] = {
     (Suit.HEART, Suit.HEART): MoodEffect(),
