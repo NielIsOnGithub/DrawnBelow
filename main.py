@@ -70,6 +70,8 @@ async def beginDelve(interaction: discord.Interaction, *, seed: str = "", is_pri
         thread.id, delve
     )
     client.delve_memory[dddkey] = dddvalue
+    
+    delve.begin_encounter()
 
     thread_embed = DungeonText(f"Chapter {delve.chapter}")
     thread_embed.add_field(
@@ -112,10 +114,10 @@ async def endDelve(interaction: discord.Interaction):
         return
     
     embed = NarratorText(f"To *terminate*, {interaction.user.name}, is a heavy ask. Are you certain?")
-    await interaction.response.send_message(embed=embed)
     await interaction.response.send_message(
+        embed=embed,
         view=EndDelveChoice(
-            delve_memory=client.delve_memory, 
+            delve_memory=client.delve_memory,
             dddkey=DDDKey(interaction.user.id)
         )
     )
