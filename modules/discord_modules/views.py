@@ -1,7 +1,7 @@
 import discord
 
 from modules.discord_modules.embeds import NarratorText
-from modules.discord_modules.delve import DelveDataDict, DelveDataDictKey as DDDKey
+from modules.discord_modules.delve_data_dict import DelveDataDict, DelveDataDictKey as DDDKey
 
 class EndDelveChoice(discord.ui.View):
     def __init__(self, *, timeout: float | None = 180, delve_memory: DelveDataDict, dddkey: DDDKey):
