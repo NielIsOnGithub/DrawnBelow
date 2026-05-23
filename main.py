@@ -10,7 +10,6 @@ from modules.game_modules.delve import Delve
 from modules.discord_modules.delve_data_dict import DelveDataDict, DelveDataDictKey as DDDKey, DelveDataDictValue as DDDValue
 from modules.discord_modules.embeds import NarratorText, DungeonText
 from modules.discord_modules.views import EndDelveChoice, PlayerEncounterChoice
-from modules.discord_modules.stringify import encounter_to_str
 
 class Client(commands.Bot):
     def __init__(self) -> None:
@@ -76,28 +75,7 @@ async def beginDelve(interaction: discord.Interaction, *, seed: str = "", is_pri
 
     delve.begin_encounter()
 
-    thread_embed1 = DungeonText(f"Chapter {delve.chapter}")
-
-    mood_str, adversaries_str, player_str = encounter_to_str(delve.encounter)
-    thread_embed1.add_field(
-        name="**Mood**",
-        value=mood_str,
-        inline=False
-    )
-    thread_embed1.add_field(
-        name="**Adversaries**",
-        value=adversaries_str,
-        inline=False
-    )
-    thread_embed1.add_field(
-        name="**You**",
-        value=player_str,
-        inline=False
-    )
-
-    thread_view = PlayerEncounterChoice()
-
-    await thread.send(embed=thread_embed1, view=thread_view)
+    await PlayerEncounterChoice.respond(delve, thread)
 
     
 @client.tree.command(

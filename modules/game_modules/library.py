@@ -2,7 +2,7 @@ from random import Random
 from collections import deque
 
 from modules.game_modules.card_instance import CardInstance
-from modules.game_modules.card import Card, Suit, Rank, ENUM_TO_STR_DICT
+from modules.game_modules.card import Card, Suit, Rank
 
 class Library:
     """Contains the deck and functions the dungeon uses."""
@@ -30,9 +30,6 @@ class Library:
 
     def draw(self) -> CardInstance:
         return self.card_pile.pop()
-
-    def __repr__(self) -> str:
-        return "\n".join([
-            f"\t{ENUM_TO_STR_DICT[card_instance.card.rank]} {ENUM_TO_STR_DICT[card_instance.card.suit]}"
-            for card_instance in self.card_pile
-        ])
+    
+    def peek(self) -> CardInstance:
+        return self.card_pile[-1]

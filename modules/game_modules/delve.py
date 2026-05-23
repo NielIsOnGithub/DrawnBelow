@@ -10,9 +10,18 @@ class Delve:
         self.chapter: int = 1
 
         self.library = Library(self.RNG)
+
         self.encounter: Encounter
+        self.encounter_count: int = 0
+
+        self.player_health: int = 40
 
     def begin_encounter(self):
-        self.encounter = Encounter(self.library)
+        self.encounter_count += 1
+        
+        self.encounter = Encounter(
+            library=self.library,
+            player_health=self.player_health
+        )
 
     

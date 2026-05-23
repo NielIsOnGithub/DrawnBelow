@@ -22,6 +22,8 @@ class Rank(Enum):
     QUEEN = auto()
     KING = auto()
 
+FACE_RANKS = [Rank.JACK, Rank.QUEEN, Rank.KING]
+
 @dataclass
 class Card:
     suit: Suit

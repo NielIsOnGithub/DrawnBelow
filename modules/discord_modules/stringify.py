@@ -23,7 +23,7 @@ TO_STR: dict[Rank | Suit, str] = {
     Rank.KING: "K",
 }
 
-def card_instance_to_str(card_instance: CardInstance):
+def card_instance_to_str(card_instance: CardInstance) -> str:
     if card_instance.is_revealed:
         suit, rank = card_instance.card.suit, card_instance.card.rank
 
@@ -31,21 +31,27 @@ def card_instance_to_str(card_instance: CardInstance):
     
     return "[? ?]"
 
-def encounter_to_str(encounter: Encounter):
+def encounter_to_str(encounter: Encounter) -> tuple[str, str, str]:
     primary_mood, secondary_mood = encounter.mood
     mood_str = f"({TO_STR[primary_mood]}/{TO_STR[secondary_mood]}) {encounter.mood_effect.name}"
 
     adversaries_str = "\n".join(
-        f"{adv.source.card.rank.name} of {adv.source.card.suit.name}S\n\\> " + " ".join(
-            card_instance_to_str(card_inst)
-            for card_inst in adv.hand
+        f"{adv.source.card.rank.name} of {adv.source.card.suit.name}S -- HP: {adv.health}\n" + "\n".join(
+            f"\\>{"\\>" if i == encounter.hand_index else ""} " + " ".join(
+                card_instance_to_str(card_inst)
+                for card_inst in hand
+            ) + (" (x2)" if hand.is_doubled else "")
+            for i, hand in enumerate(adv.hands)
         )
         for adv in encounter.adversaries
     )
 
-    player_str = "\\> " + " ".join(
-        card_instance_to_str(card_inst)
-        for card_inst in encounter.player.hand
+    player_str = "\n".join(
+        f"\\>{"\\>" if i == encounter.hand_index else ""} " + " ".join(
+            card_instance_to_str(card_inst)
+            for card_inst in hand
+        ) + (" (x2)" if hand.is_doubled else "")
+        for i, hand in enumerate(encounter.player.hands)
     )
-
+    
     return mood_str, adversaries_str, player_str
